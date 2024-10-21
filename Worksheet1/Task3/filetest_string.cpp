@@ -15,4 +15,4 @@ int main() {
         }
     } 
     s.print(); // [1]
-}
+} // deconstructor gets called here and the `ref_count` should be [0]

@@ -13,21 +13,21 @@ my_string::my_string(const char* str) : data(nullptr), ref_count(nullptr) {
 // Copy constructor
 my_string::my_string(const my_string& s) : data(s.data), ref_count(s.ref_count) {
     if (ref_count) {
-        (*ref_count)++;  // Increment reference count
+        (*ref_count)++; // Increment reference count
     }
 }
 
 // Assignment operator
 my_string& my_string::operator=(const my_string& s) {
     if (this != &s) {
-        cleanup();  // Clean up current data if needed
+        cleanup(); // Clean up current data if needed
 
         // Assign new data
         data = s.data;
         ref_count = s.ref_count;
 
         if (ref_count) {
-            (*ref_count)++;  // Increment reference count
+            (*ref_count)++; // Increment reference count
         }
     }
     return *this;
@@ -71,15 +71,15 @@ void my_string::print() const {
 
 // Initialize the string with a C-string
 void my_string::initString(const char* str) {
-    data = new char[std::strlen(str) + 1];  // Allocate memory for string
-    std::strcpy(data, str);                  // Copy string into data
-    ref_count = new int(1);                  // Initialize reference count
+    data = new char[std::strlen(str) + 1]; // Allocate memory for string
+    std::strcpy(data, str); // Copy string into data
+    ref_count = new int(1); // Initialize reference count
 }
 
 // Clean up the memory
 void my_string::cleanup() {
     if (ref_count && --(*ref_count) == 0) {
-        delete[] data;     // Free the string memory
-        delete ref_count;  // Free the reference count
+        delete[] data; // Free the string memory
+        delete ref_count; // Free the reference count
     }
 }

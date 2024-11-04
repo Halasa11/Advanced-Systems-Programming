@@ -1,6 +1,6 @@
-#include "bumpallocator.cpp"
+#include "bumpallocator.hpp"
 
-#include "simpletest/simpletest.cpp"
+#include "simpletest/simpletest.h"
 
 using namespace std;
 

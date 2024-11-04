@@ -18,7 +18,7 @@ This task explores the idea of reference counting, copy constructors, overloadin
 
 ### Building and running
 
-Go to the directory of task 1
+Go to the directory of worksheet 1 task 1
 
 ```bash
 cd Worksheet1/Task1
@@ -27,7 +27,7 @@ cd Worksheet1/Task1
 Build the run (i gave it the name "test" you can change it)
 
 ```bash
-clang++ -o test filetest_string.cpp
+clang++ -o test my_string.cpp filetest_string.cpp
 ```
 
 Run the build (in this case "test")
@@ -38,7 +38,7 @@ Run the build (in this case "test")
 
 ### Implementation Details
 
-There are 3 files for this task one header file `my_string.hpp` which has the declaration of the class and its functions, it also has all the includes the other files need to make it simpler. The second file which is the same name as the header file but is .cpp `my_string.cpp` has all the functionality of the declared files in the header file. The last file `filetest_string.cpp` includes the tests of the for the task.
+There are 3 files for this task one header file `my_string.hpp` which has the declaration of the `my_string` class and its functions, it also has all the includes the other files need to make it simpler. The second file which is the same name as the header file but is .cpp `my_string.cpp` has all the functionality (implementation) of the declared functions in the header file. The last file `filetest_string.cpp` includes the tests of the class for the task.
 
 I will explain the public functions in the implementation file. The main things added to the header file are 2 private variables and 2 functions.
 
@@ -175,15 +175,7 @@ int main() {
 
 First `s` is printed using the print opperator then a new scope is added and `t = s` the assignment opperator function is called in the new scope, multiple prints happen. The `getChar()` function is called in the scope as well and some prints happen. Outside the scope the `setChar()` function is called and a print happens. Here is the expected output of this file:
 
-```bash
-Hello world
-Hello world
-Hello world
-e
-Hello world
-Hello world
-HEllo world
-```
+![Task 1 output](task1.png)
 
 ## Task 2
 
@@ -200,7 +192,7 @@ cd Worksheet1/Task2
 Build the run (i gave it the name "test" you can change it)
 
 ```bash
-clang++ -o test filetest_string.cpp
+clang++ -o test my_string.cpp filetest_string.cpp
 ```
 
 Run the build (in this case "test")
@@ -214,14 +206,14 @@ Run the build (in this case "test")
 Minor changes were made in this task, here they are:
 
 ```c++
-// Deconstructor
+// Destructor
 my_string::~my_string() {
     // Only clean up if ref_count is not null and is zero
     cleanup();
 }
 ```
 
-In this task the deconstructor is called to support automatic reference counting. `cleanup()` is called in it to remove any ponters and free up the allocated memory, it also sets the memory and the reference count to null `data = nullptr;` `ref_count = nullptr;`. So the `cleanup()` function looks like this:
+In this task the destructor is called to support automatic reference counting. `cleanup()` is called in it to remove any ponters and free up the allocated memory, it also sets the memory and the reference count to null `data = nullptr;` `ref_count = nullptr;`. So the `cleanup()` function looks like this:
 
 ```c++
 void my_string::cleanup() {
@@ -248,15 +240,7 @@ void my_string::print() const {
 
 The testing file did not have any changes but the output changed since the print function had some changes. Here is the expected output:
 
-```bash
-Hello world [1]
-Hello world [2]
-Hello world [2]
-e
-Hello world [2]
-Hello world [2]
-HEllo world [1]
-```
+![Task 2 output](task2.png)
 
 ## Task 3
 
@@ -273,7 +257,7 @@ cd Worksheet1/Task3
 Build the run (i gave it the name "test" you can change it)
 
 ```bash
-clang++ -o test filetest_string.cpp
+clang++ -o test my_string.cpp filetest_string.cpp
 ```
 
 Run the build (in this case "test")
@@ -320,21 +304,12 @@ int main() {
         }
     } 
     s.print(); // [1]
-} // deconstructor gets called here and the `ref_count` should be [0]
+} // destructor gets called here and the `ref_count` should be [0]
 ```
 
 Here is the expected output:
 
-```bash
-Hello world [1]
-Hello world [2]
-Hello world [2]
-Hello world [3]
-Hello world [3]
-Hello world [3]
-Hello world [1]
-Hello world [0]
-```
+![Task 3 output](task3.png)
 
 ## Task 4
 
@@ -366,7 +341,7 @@ This task involved creting a file for the template class that handles refence co
 
 in the private section of the template reference counting class 2 variables are declared and tha same `cleanup()` function is declared as well. The variables are the same ones declared but the data variable is no longer a char pointer it is `T*` because the typename of the template class is `T` this means `data` will not only work with charecters but with any type presented to it.
 
-![](image.png)
+![Template class](template.png)
 
 In the public section the constructor is first called and it sets the `T*` to nullptr and it gives the reference count value 1, then the copy constructor is called it is the exact same as before just the name of the constant variable is `other` instead of being `s` as well as the assignment operator, then the destructor get called with the function `cleanup()` in it.
 
@@ -527,21 +502,4 @@ s.print();
 
 Here is the output of the file:
 
-```bash
-int value: 10 [1]
-int value: 10 [2]
-int value: 10 [2]
-int value: 10 [1]
-double value: 3.14159 [1]
-double value: 3.14159 [2]
-double value: 3.14159 [2]
-double value: 3.14159 [1]
-(5, 10) [1]
-(5, 10) [2]
-(5, 10) [2]
-(5, 10) [1]
-Hello, Template [1]
-Hello, Template [2]
-Hello, Template [2]
-HEllo, Template [1]
-```
+![Task 4 output](task4.png)

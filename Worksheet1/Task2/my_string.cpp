@@ -34,7 +34,7 @@ my_string& my_string::operator=(const my_string& s) {
     return *this;
 }
 
-// Deconstructor
+// Destructor
 my_string::~my_string() {
     // Only clean up if ref_count is not null and is zero
     cleanup();

@@ -1,4 +1,4 @@
-#include "my_string.cpp"
+#include "my_string.hpp"
 
 int main() {
     my_string s("Hello world"); // [1]
@@ -15,4 +15,4 @@ int main() {
         }
     } 
     s.print(); // [1]
-} // deconstructor gets called here and the `ref_count` should be [0]
+} // destructor gets called here and the `ref_count` should be [0]

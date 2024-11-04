@@ -1,4 +1,4 @@
-#include "bumpallocator.cpp"
+#include "bumpallocator.hpp"
 
 int main() {
     // Create bump allocator with 100 bytes of memory
@@ -47,7 +47,7 @@ int main() {
     std::cout << "After deallocation:" << std::endl;
     allocator.printStatus();
 
-    // Allocate again after retting the memory to verify successful reuse of memory
+    // Allocate again after restting the memory to verify successful reuse of memory
     double* _doublePtr = allocator.alloc<double>(12); // 96 bytes
     if (_doublePtr) { // Check if _doublePtr does not equal nullptr
         for (int i = 0; i < 12; ++i){

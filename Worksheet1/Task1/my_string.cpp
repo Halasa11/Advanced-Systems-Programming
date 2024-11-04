@@ -33,6 +33,8 @@ my_string& my_string::operator=(const my_string& s) {
     return *this;
 }
 
+my_string::~my_string(){};
+
 // Get a character at a specific index
 char my_string::getChar(const int& i) const {
     if (i >= 0 && i < std::strlen(data)) {

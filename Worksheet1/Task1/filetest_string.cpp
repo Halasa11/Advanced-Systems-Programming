@@ -1,4 +1,4 @@
-#include "my_string.cpp"
+#include "my_string.hpp"
 
 int main() {
     my_string s("Hello world");

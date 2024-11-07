@@ -21,7 +21,7 @@ This task explores the idea of reference counting, copy constructors, overloadin
 Go to the directory of worksheet 1 task 1
 
 ```bash
-cd Worksheet1/Task1
+cd ~/asp-year3/Worksheet1/Task1
 ```
 
 Build the run (i gave it the name "test" you can change it)
@@ -186,7 +186,7 @@ This task extends on task 1 to support automatic reference counting.
 Go to the directory of task 2
 
 ```bash
-cd Worksheet1/Task2
+cd ~/asp-year3/Worksheet1/Task2
 ```
 
 Build the run (i gave it the name "test" you can change it)
@@ -251,7 +251,7 @@ This task extends on task 2 to demostrate the reference count of 0.
 Go to the directory of task 3
 
 ```bash
-cd Worksheet1/Task3
+cd ~/asp-year3/Worksheet1/Task3
 ```
 
 Build the run (i gave it the name "test" you can change it)
@@ -320,7 +320,7 @@ This task explores the use of template classes that handle reference counting.
 Go to the directory of task 4
 
 ```bash
-cd Worksheet1/Task4
+cd ~/asp-year3/Worksheet1/Task4
 ```
 
 Build the run (i gave it the name "test" you can change it)

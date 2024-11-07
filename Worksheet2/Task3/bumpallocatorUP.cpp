@@ -1,9 +1,9 @@
 #include "bumpallocator.hpp"
 
 // Constructor implementation
-BumpAllocator::BumpAllocator(size_t size) : totalSize(size), allocated(0) {
+BumpAllocator::BumpAllocator(size_t size, bool bumpDownFlag) : totalSize(size), allocated(0), bumpDown(bumpDownFlag) {
     memoryStart = new char[size]; // Allocate memory block
-    currentPtr = memoryStart;
+    currentPtr = memoryStart; // Intialize pointer at the start of the memory for bumping upwards
     std::memset(memoryStart, 0, size); // Initialize memory to zero
 }
 

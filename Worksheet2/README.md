@@ -3,6 +3,7 @@
 ### Prerequisites
 
 - C++17 compatible compiler (e.g., g++ or clang++)
+- SimpleTest framework (included as a submodule)
 
 ### Installation
 
@@ -10,6 +11,15 @@
 
 ```bash
 git clone https://gitlab.uwe.ac.uk/o2-halasa/asp-year3.git
+```
+2. Initialize and update the SimpleTest submodule:
+
+```bash
+git submodule init
+```
+
+```bash
+git submodule update
 ```
 
 ## Task 1

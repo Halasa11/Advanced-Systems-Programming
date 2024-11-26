@@ -7,6 +7,7 @@ class BumpAllocator {
     char* currentPtr; // Current pointer in the block
     size_t totalSize; // Total size of the block
     size_t allocated; // Currently allocated memory size
+    size_t allocationCounter = 0; // Number of active allocations
 
 public:
     explicit BumpAllocator(size_t size); // Constructor to allocate a specific block of memory
@@ -24,6 +25,7 @@ public:
         T* result = reinterpret_cast<T*>(currentPtr); // Assign current pointer to the requested type
         currentPtr += requiredSize; // Move pointer forward by required size
         allocated += requiredSize; // Update the allocated size
+        allocationCounter ++; // Increase the counter by one to keep track of allocations made
 
         return result;
     }

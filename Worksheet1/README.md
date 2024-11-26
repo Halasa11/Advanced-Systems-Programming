@@ -12,6 +12,36 @@
 git clone https://gitlab.uwe.ac.uk/o2-halasa/asp-year3.git
 ```
 
+### Project Structure
+
+Here is how Worksheet1 file is organized:
+
+```
+Worksheet1/
+│
+├── Task1/
+│   ├── filetest_string.cpp    Test file demonstrating Task 1 functionality
+│   ├── my_string.cpp          Implementation file for the my_string class
+│   └── my_string.hpp          Header file defining the my_string class for Task 1
+│
+├── Task2/
+│   ├── filetest_string.cpp    Test file demonstrating Task 2 functionality
+│   ├── my_string.cpp          Implementation file for the my_string class
+│   └── my_string.hpp          Header file defining the my_string class for Task 2
+│
+├── Task3/
+│   ├── filetest_string.cpp    Test file demonstrating Task 3 functionality
+│   ├── my_string.cpp          Implementation file for the my_string class
+│   └── my_string.hpp          Header file defining the my_string class for Task 3
+│
+├── Task4/
+│   ├── filetest_string.cpp    Test file demonstrating Task 4 functionality
+│   ├── my_string.hpp          Header file defining and implementing the my_string class for Task 4
+│   └── referencecount.hpp     Header file defining and implementing the RefCounted template class for Task4
+│
+└── README.md                  Project documentation and reflections
+```
+
 ## Task 1
 
 This task explores the idea of reference counting, copy constructors, overloading the assignment operator. It uses dynamic memory allocation to do that.
@@ -177,6 +207,30 @@ First `s` is printed using the print opperator then a new scope is added and `t 
 
 ![Task 1 output](task1.png)
 
+### Reflection on the test results
+
+The expected output for Task 1 demonstrates all the functions working correctly and as expected in the `my_string` class.
+
+1. Initial State and print Functionality:
+
+The first call to `s.print()` correctly outputs "Hello world". This verifies that the string initialization ie: constructor function and print function are functioning as expected.
+
+2. Assignment Operator Behavior:
+
+Upon entering the new scope, `my_string t = s;` triggers the assignment operator function. This step demonstrates the functionality of sharing memory as designed, without making a copy of the string data. The subsequent calls to `s.print()` and `t.print()` both output "Hello world", confirming that both `s` and `t` refer to the same underlying data. This also hints at successful reference counting, indicating proper handling of shared memory (in the next task reference counting will be tested more thoroughly).
+
+3. `getChar()` Function Call:
+
+The output of `s.getChar(1)` is 'e', demonstrating the `getChar()` function functioning correctly ie: correct indexing and data retrieval within the string. This reinforces confidence in the string's data structure and indexing logic.
+
+4. Character Modification with `setChar()`:
+
+The call to `s.setChar(1, 'E')` outside the scope modifies the second character of s and the output is "HEllo world". This indicates that the `setChar()` function is functioning correctly ie: the modification correctly updates the shared string data, reinforcing the idea that memory sharing was preserved through the assignment operation.
+
+The result here also showcases the ability of the class to handle string mutation as designed, which is critical for broader use cases.
+
+Conclusion: The results align perfectly with the expected behavior, confirming that the `my_string` class handles memory sharing, character access, and mutation correctly. The output sequence not only demonstrates functionality but also highlights key aspects of resource management, like memory sharing and scoping behavior, essential for understanding dynamic memory handling in C++.
+
 ## Task 2
 
 This task extends on task 1 to support automatic reference counting.
@@ -242,6 +296,34 @@ The testing file did not have any changes but the output changed since the print
 
 ![Task 2 output](task2.png)
 
+### Reflection on the test results
+
+In this task we can confirm that reference counting is working by seeing it printed correctly. This provides valuable insights into the internal state and memory management mechanisms of the `my_string` class.
+
+1. Initial Output with Reference Count:
+
+The first call to `s.print()` produces "Hello world [1]". This indicates that the string `s` is correctly initialized with a reference count of 1. The addition of the reference count display offers real-time feedback on how many objects share the same underlying data, which is critical for understanding memory management and potential optimizations.
+
+2. Assignment Operation and Reference Count Update:
+
+When the scope is entered, the assignment operation `my_string t = s;` increases the reference count. This is confirmed by the subsequent outputs "Hello world [2]" for both `s` and `t`. The reference count accurately reflects that two objects share the same data, demonstrating the correct functioning of reference counting during assignments.
+
+This result verifies that the `my_string` class manages resource sharing in an efficient manner, which is essential to minimize unnecessary memory usage and copying.
+
+3. Behavior of `getChar()`:
+
+The `getChar(1)` call does not alter the reference count. The output remains "Hello world [2]", signifying that read-only access to string data does not modify internal reference tracking. This behavior aligns with the expected immutability of the `getChar()` operation.
+
+4. Scope Exit and Reference Count Decrement:
+
+Upon exiting the scope, `t` is destroyed, reducing the reference count to 1 for `s`. This change is confirmed by the final `s.print()` call, which outputs "HEllo world [1]". This demonstrates proper cleanup and memory management by the `my_string` class, ensuring that resources are deallocated as expected when no longer in use.
+
+5. Modification with `setChar()`:
+
+The call to `s.setChar(1, 'E')` after the scope exit modifies the string, with the reference count correctly reflecting "HEllo world [1]". This verifies that modifications to the string occur correctly when the object is the sole reference holder, preventing unintended changes to other objects.
+
+Conclusion: The output of the modified print function shows successful implementation of reference counting within the `my_string` class. The accurate reference count values provide insights into the memory-sharing behavior of objects, ensuring optimal memory usage and minimizing redundant operations. This reflection confirms that resource sharing and reference tracking mechanisms are working as intended, contributing to the overall robustness and efficiency of the string class implementation.
+
 ## Task 3
 
 This task extends on task 2 to demostrate the reference count of 0.
@@ -286,7 +368,7 @@ I added the `print()` function before the deleting the data in the `cleanup()` f
 
 ### Expected output of task 3
 
-The testing file changed a bit the first change is there is a new scope in the scope which would give out the reference count of 3, this is done to make sure the reference count behaves as expected. The `getChar()` and the `setchar()` functions are not tested since that would make the output very long, and they have already been tested before.
+The testing file changed a bit the first change is there is a new scope in the scope which would give out the reference count of 3, this is done to make sure the reference count behaves as expected. The `getChar()` and `setchar()` functions are intentionally excluded from this test to keep the output focused and concise. These functions have already been thoroughly tested in previous tasks, and their omission does not detract from the purpose of Task 3, which is primarily focused on verifying reference count behavior across nested scopes.
 
 ```c++
 int main() {
@@ -310,6 +392,34 @@ int main() {
 Here is the expected output:
 
 ![Task 3 output](task3.png)
+
+### Reflection on the test results
+
+The testing file was modified to introduce a deeper level of scope nesting. This change was implemented to further validate the behavior of the `my_string` class’s reference counting mechanism, ensuring it handles multiple levels of object references correctly.
+
+1. Initial State and Reference Count:
+
+When the string `s` is created, the reference count is initialized to 1, as reflected by the first output: "Hello world [1]". This confirms that the my_string constructor sets the initial reference count correctly.
+
+2. First Level of Scope - Reference Count Increment:
+
+Within the first scope, `my_string t = s;` increases the reference count to 2, demonstrated by the subsequent outputs: "Hello world [2]" for both `s` and `t`. This behavior verifies that the assignment operator correctly shares the memory and updates the reference count, indicating that two objects are now pointing to the same data.
+
+3. Second Level of Scope - Further Increment:
+
+The introduction of a second nested scope, with `my_string u = t;`, further increases the reference count to 3. This is confirmed by the outputs: "Hello world [3]" for `s`, `t`, and `u`. This result emphasizes that the reference counting mechanism accurately tracks the number of objects sharing the same memory, even in complex nested scopes.
+
+4. Scope Exit and Reference Count Decrement:
+
+Upon exiting the innermost scope, `u` is destroyed, reducing the reference count from 3 to 2. Similarly, when the outer scope ends, `t` is destroyed, reducing the count from 2 to 1. This gradual decrement confirms that the destructor correctly handles the cleanup of objects, maintaining consistent and predictable reference count updates throughout the program's execution.
+
+The final `s.print()` outside of all scopes displays "Hello world [1]", indicating that only one object `s` still refers to the string data.
+
+5. Completion and Destructor Call:
+
+Upon the program's completion, `s` is destroyed, resulting in a reference count of 0, as indicated by the final expected output "Hello world [0]". This demonstrates proper resource cleanup and confirms that memory is correctly deallocated when no objects reference the shared data.
+
+Conclusion: The results of Task 3 confirm that the `my_string` class handles reference counting and memory management correctly, even under nested scoping conditions. This thorough test validates that the class maintains consistent state transitions for the reference count, ensuring efficient and predictable memory usage without leaks or improper sharing behavior. The nested scope test serves as an excellent stress test for the reference counting system, demonstrating its correctness and reliability.
 
 ## Task 4
 
@@ -435,7 +545,7 @@ public:
 };
 ```
 
-I tested the reference counting template class with a lot of type of variables first one is an integer.
+I tested the reference counting template class with a lot of types of variables first one is an integer.
 
 ```c++
 RefCounted<int> intRef(new int(10));
@@ -503,3 +613,49 @@ s.print();
 Here is the output of the file:
 
 ![Task 4 output](task4.png)
+
+### Reflection on the test results
+
+Task 4 tested the RefCounted template class with different data types, including primitive data types (int and double), user-defined classes (Point), and a custom string class (my_string). The expected output was observed, confirming the generality and correctness of the template class in handling reference counting for diverse types.
+
+1. Testing with int:
+
+The initial creation of a `RefCounted<int>` object correctly sets the reference count to 1, as seen in the output: "int value: 10 [1]".
+
+The assignment of `intRef2 = intRef` increases the reference count to 2, demonstrating that the copy constructor correctly increments the reference count for shared resources.
+
+When the scope containing `intRef2` ends, the reference count decrements back to 1, confirming that resource cleanup occurs properly.
+
+This test confirms that the RefCounted class effectively handles basic types while maintaining accurate reference counting through different scopes.
+
+2. Testing with double:
+
+Similar behavior was observed with `RefCounted<double>`, indicating the consistent application of reference counting for primitive types.
+
+The output "double value: 3.14159 [1]" followed by increments and decrements during scope transitions validates that the template works correctly with floating-point values, ensuring consistent memory management.
+
+3. Testing with the Point Class:
+
+The `RefCounted<Point>` test demonstrated that the template supports user-defined objects. The Point object, initialized with (5, 10), correctly showed the initial reference count of 1.
+
+Assigning `pointRef2 = pointRef` increased the reference count to 2, verified by the output "[(5, 10) [2]]." This confirms that reference counting extends to objects with non-trivial constructors and custom behavior.
+
+The reference count returned to 1 upon exiting the inner scope, indicating proper cleanup and consistent behavior for objects with complex structures.
+
+4. Testing with the my_string Class:
+
+Testing with my_string further validated the RefCounted template’s ability to integrate seamlessly with more complex custom types.
+
+The initial output "Hello, Template [1]" confirmed correct initialization. When my_string `t = s` was assigned, the reference count increased to 2, demonstrating correct reference sharing behavior.
+
+As `t` went out of scope, the reference count decremented to 1. The `setChar()` call modified the original string and confirmed that `my_string` still correctly functioned under the reference counting mechanism.
+
+#### Overall Insights:
+
+The consistent behavior across different data types validates the versatility and correctness of the RefCounted template class.
+
+Reference counting was accurately maintained throughout all tests, indicating robust memory management and proper handling of object lifetimes.
+
+This versatility confirms that the RefCounted template is not only generalizable across various data types but also efficient and safe in managing dynamic memory, reducing potential memory leaks and unnecessary copying.
+
+Conclusion: The results from testing different types demonstrate that the RefCounted template class successfully manages resource sharing while maintaining accurate reference counts. This indicates that the template is capable of handling both primitive and complex data types, ensuring consistent and predictable memory management across different scenarios. This robustness makes it suitable for broader applications where efficient memory handling is critical, providing a strong foundation for managing shared resources in C++ programs.

@@ -14,8 +14,15 @@ BumpAllocator::~BumpAllocator() {
 
 // dealloc function implementation
 void BumpAllocator::dealloc(){
-    currentPtr = memoryStart; // Reset pointer to the beginning of the block
-    allocated = 0; // Reset allocated size to zero
+    // No deallocation for singular blocks as a bump allocator can only free memory at once
+    if (allocationCounter > 0) {
+            allocationCounter--;
+        }
+    // Reset when all allocations are freed
+    if (allocationCounter == 0) {
+        currentPtr = memoryStart; // Reset pointer to the beginning of the block
+        allocated = 0; // Reset allocated size to zero
+    }
 }
 
 // availableMemory function implementation
@@ -27,5 +34,6 @@ size_t BumpAllocator::availableMemory() const {
 void BumpAllocator::printStatus() const {
     std::cout << "Total Size: " << totalSize 
               << ", Allocated: " << allocated 
-              << ", Available: " << availableMemory() << std::endl;
+              << ", Available: " << availableMemory() 
+              << ", Counter: " << allocationCounter << std::endl;
 }

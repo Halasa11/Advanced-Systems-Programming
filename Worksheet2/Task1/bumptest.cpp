@@ -26,7 +26,7 @@ int main() {
     // Allocate memory for 10 chars
     char* charPtr = allocator.alloc<char>(10); // 10 bytes
     if (charPtr) { // Check if charPtr does not equal nullptr
-        std::strcpy(charPtr, "hello");
+        std::strcpy(charPtr, "helloworld");
         std::cout << "Allocated chars: " << charPtr << std::endl;
     } else {
         std::cout << "Not enough memory to allocate chars." << std::endl;
@@ -44,7 +44,8 @@ int main() {
 
     // Deallocate memory
     allocator.dealloc();
-    std::cout << "After deallocation:" << std::endl;
+    allocator.dealloc();
+    std::cout << "After two deallocations (reset):" << std::endl;
     allocator.printStatus();
 
     // Allocate again after restting the memory to verify successful reuse of memory
@@ -82,7 +83,8 @@ int main() {
 
     // Deallocate memory
     allocator.dealloc();
-    std::cout << "After deallocation:" << std::endl;
+    allocator.dealloc();
+    std::cout << "After two deallocations (reset):" << std::endl;
     allocator.printStatus();
     
     return 0;

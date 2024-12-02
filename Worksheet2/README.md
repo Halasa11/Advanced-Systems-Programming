@@ -27,7 +27,7 @@ git submodule update
 Here is how Worksheet2 file is organized:
 
 ```
-Worksheet1/
+Worksheet2/
 │
 ├── Task1/
 │   ├── bumpallocator.cpp      Implementation file for the BumpAllocator class
@@ -41,7 +41,7 @@ Worksheet1/
 │
 ├── Task3/
 │   ├── benchmark.hpp          Header file defining and implementing the Benchmark variadic template class for Task 3
-│   ├── bumpallocatorDown.cpp  Implementation file for the BumpAllocator class to bump down
+│   ├── bumpallocatorDOWN.cpp  Implementation file for the BumpAllocator class to bump down
 │   ├── bumpallocatorDOWN.hpp  Header file defining the BumpAllocator class to bump down for Task 3
 │   ├── bumpallocatorUP.cpp    Implementation file for the BumpAllocator class to bump up
 │   ├── bumpallocatorUP.hpp    Header file defining the BumpAllocator class to bump up for Task 3

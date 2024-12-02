@@ -46,7 +46,7 @@ int main() {
         pointRef.get()->print();
         std::cout << " [" << pointRef.getRefCount() << "]" << std::endl;
         pointRef2.get()->print();
-        std::cout << " [" << pointRef.getRefCount() << "]" << std::endl;
+        std::cout << " [" << pointRef2.getRefCount() << "]" << std::endl;
     }  // pointRef2 goes out of scope
 
     pointRef.get()->print();

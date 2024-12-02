@@ -83,19 +83,19 @@ private:
 
 - `char* data;` This pointer is used to store the dynamically allocated string. It is private so that the users of the class don't directly access the memory where the string is stored. This allows correct handling of dynamic memory allocation and deallocation.
 
-- `int* ref_count` This is a pointer to an integer that stores the reference count. It's private to prevent direct manipulation of the reference count from outside the class, which could cause errors in memory management, esspetialy when calling manipulative functions like the copy function.
+- `int* ref_count` This is a pointer to an integer that stores the reference count. It's private to prevent direct manipulation of the reference count from outside the class, which could cause errors in memory management, especially when calling manipulative functions like the copy function.
 
-- `void initString(const char* str);` This function intializes the string by allocating memory and copying the passed string, and intializes a reference count for it. It mainly done to be called in the constructor, keeps the code neater (the things it does can be writen in the constructor but I did it to reduce redundency since it would also be called in the cstring arguments constructor as well).
+- `void initString(const char* str);` This function intializes the string by allocating memory and copying the passed string, and intializes a reference count for it. It is mainly done to be called in the constructor, keeps the code neater (the things it does can be writen in the constructor but I did it to reduce redundency since it would also be called in the cstring arguments constructor as well).
 
 - `cleanup();` This function checks if reference count is zero and deletes the string as well as the reference count. It encapsulates the logic for cleaning up resources safely. This function is private to make sure memory release happens automatically and correctly.
 
 ```c++
-// Default constructor
+// Default constructor allows flexibelity can initialize object without any content
 my_string::my_string() : data(nullptr), ref_count(nullptr) {
     initString("");
 }
 
-// Constructor with a C-string argument
+// Constructor with a C-string argument initialize object with content
 my_string::my_string(const char* str) : data(nullptr), ref_count(nullptr) {
     initString(str);
 }
@@ -104,10 +104,10 @@ my_string::my_string(const char* str) : data(nullptr), ref_count(nullptr) {
 Both constructors set the `data` and `ref_count` to `nullptr`, this ensures that the member variables are in a known, safe state before calling `initString(str)` function. Both constructors allow users to create a `my_string` object either with no initial value (which defaults to an empty string) or with a specific string. This gives flexibility and makes the class easier to use in different scenarios.
 
 ```c++
-// Copy constructor
+// Copy constructor share the same data create another instance of the class and share the data and reference count
 my_string::my_string(const my_string& s) : data(s.data), ref_count(s.ref_count) {
-    if (ref_count) {
-        (*ref_count)++;  // Increment reference count
+    if (ref_count) { // If reference count not null pointer
+        (*ref_count)++; // Increment reference count
     }
 }
 ```
@@ -115,17 +115,17 @@ my_string::my_string(const my_string& s) : data(s.data), ref_count(s.ref_count) 
 This copy constructor will not make a deep copy instead it will share the same string data through `data(s.data)` this means the new object will point to the same string data as the existing data. No new memory is allocated here; both objects share the same memory for the string. Also here `ref_count(s.ref_count)` the new object also shares the same reference count as the original object. The `if` statment checks if the `ref_count` is not a `nullptr` in other words it is already tracking `data` then it increments.
 
 ```c++
-// Assignment operator
+// Assignment operator 
 my_string& my_string::operator=(const my_string& s) {
-    if (this != &s) {
-        cleanup();  // Clean up current data if needed
+    if (this != &s) { // Checks for self assignment if this and s are the same no need to assign them to each other
+        cleanup();  // Clean up current data in `this`
 
-        // Assign new data
+        // Assign new data, make this share data and reference count of s
         data = s.data;
         ref_count = s.ref_count;
 
-        if (ref_count) {
-            (*ref_count)++;  // Increment reference count
+        if (ref_count) { // If reference count not null pointer
+            (*ref_count)++; // Increment reference count
         }
     }
     return *this;
@@ -137,10 +137,10 @@ The assignment opperator main purpose is instead of copying the string data, the
 ```c++
 // Get a character at a specific index
 char my_string::getChar(const int& i) const {
-    if (i >= 0 && i < std::strlen(data)) {
-        return data[i];
+    if (i >= 0 && i < std::strlen(data)) { // If the user inputed a correct number, bounds checking
+        return data[i]; // Make data be whatever the user requested / inputed
     }
-    throw std::out_of_range("Index out of bounds");
+    throw std::out_of_range("Index out of bounds"); // If the number is not within the bounds of the string then error message
 }
 ```
 
@@ -149,22 +149,22 @@ This get character function is a basic function that returns the specified chare
 ```c++
 // Set a character at a specific index
 void my_string::setChar(const int& i, const char& c) {
-    if (i >= 0 && i < std::strlen(data)) {
+    if (i >= 0 && i < std::strlen(data)) { // If the user inputed a correct number, bounds checking
         // Copy-on-write: if ref_count > 1, we need to make a new copy
         if (ref_count && *ref_count > 1) {
-            char* new_data = new char[std::strlen(data) + 1];
-            std::strcpy(new_data, data);
+            char* new_data = new char[std::strlen(data) + 1]; // Allocate memory to new_data by giving it the string length of data and adding one for the null pointer
+            std::strcpy(new_data, data); // Copy data into new_data
 
             cleanup(); // Clean up old data
 
-            data = new_data;
-            ref_count = new int(1);
+            data = new_data; // Put back whatever was in data again
+            ref_count = new int(1); // Make the reference count to be one
         }
 
         // Now set the character
-        data[i] = c;
+        data[i] = c; // Change the charecter in index i of data to the charecter c
     } else {
-        throw std::out_of_range("Index out of bounds");
+        throw std::out_of_range("Index out of bounds"); // If the number is not within the bounds of the string then error message
     }
 }
 ```
@@ -174,8 +174,8 @@ This function changes a charecter in a string, first it does a bounds check to m
 ```c++
 // Print the string
 void my_string::print() const {
-    if (data) {
-        std::cout << data << std::endl;
+    if (data) { // If data is not null pointer
+        std::cout << data << std::endl; // Print data on its own line in the terminal
     }
 }
 ```
@@ -587,7 +587,7 @@ std::cout << " [" << pointRef.getRefCount() << "]" << std::endl;
     pointRef.get()->print();
     std::cout << " [" << pointRef.getRefCount() << "]" << std::endl;
     pointRef2.get()->print();
-    std::cout << " [" << pointRef.getRefCount() << "]" << std::endl;
+    std::cout << " [" << pointRef2.getRefCount() << "]" << std::endl;
 }  // pointRef2 goes out of scope
 
 pointRef.get()->print();

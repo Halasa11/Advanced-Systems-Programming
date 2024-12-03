@@ -42,7 +42,7 @@ void test4() {
     BumpAllocator allocator(1024 * 1024); // 1 MB
 
     // Test 4: Large single allocation
-    int* largeAlloc = allocator.alloc<int>(1024 * 256); // Allocate a large block of 262144 ints
+    int* largeAlloc = allocator.alloc<int>(1024 * 256); // Allocate a large block of 262144 ints which are 262144 * 4 = 1024 * 1024 bytes, ie. 1MB
 }
 
 int main() {

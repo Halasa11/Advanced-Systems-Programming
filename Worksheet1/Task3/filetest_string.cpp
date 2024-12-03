@@ -16,3 +16,6 @@ int main() {
     } 
     s.print(); // [1]
 } // destructor gets called here and the `ref_count` should be [0]
+
+// cd ~/asp-year3/Worksheet1/Task3
+// clang++ -o test my_string.cpp filetest_string.cpp

@@ -1,5 +1,4 @@
 #include <iostream>
-#include <new> // for std::bad_alloc
 #include <cstring> // for std::memset
 
 class BumpAllocator {
@@ -14,8 +13,8 @@ public:
     ~BumpAllocator(); // Destructor to free the memory block
 
     template <typename T> // Template function to allocate memory for N objects of type T
-    T* alloc(size_t count = 1) {
-        size_t requiredSize = count * sizeof(T); // Total size for requested allocation
+    T* alloc(size_t count = 1) { // Sets default allocation to one
+        size_t requiredSize = count * sizeof(T); // Total size for requested allocation, multiply the size of the type of variable the user allocated with how many they allocated
 
         // Check if there is enough available memory
         if (allocated + requiredSize > totalSize) {

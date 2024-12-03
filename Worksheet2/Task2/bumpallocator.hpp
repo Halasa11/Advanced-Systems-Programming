@@ -1,5 +1,4 @@
 #include <iostream>
-#include <new> // for std::bad_alloc
 #include <cstring> // for std::memset
 
 class BumpAllocator {

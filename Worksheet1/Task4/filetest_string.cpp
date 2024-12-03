@@ -67,3 +67,6 @@ int main() {
 
     return 0;
 }
+
+// cd ~/asp-year3/Worksheet1/Task4
+// clang++ -o test filetest_string.cpp

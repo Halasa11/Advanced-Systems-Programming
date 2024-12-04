@@ -495,11 +495,11 @@ cd ~/asp-year3/Worksheet2/Task3
 Build the runs (i gave it the name "testUP" and "testDOWN" you can change it)
 
 ```bash
-clang++ -o3 -std=c++17 -o testUP bumpallocatorUP.cpp  bumptestUP.cpp -I.
+clang++ -O3 -std=c++17 -o testUP bumpallocatorUP.cpp  bumptestUP.cpp -I.
 ```
 
 ```bash
-clang++ -o3 -std=c++17 -o testDOWN bumpallocatorDOWN.cpp  bumptestDOWN.cpp -I.
+clang++ -O3 -std=c++17 -o testDOWN bumpallocatorDOWN.cpp  bumptestDOWN.cpp -I.
 ```
 
 Build this file giving it the name "testTEMP" since it is testing the variadic template benchmark class:
@@ -642,6 +642,8 @@ Here is the expected output for the downward allocator:
 
 ![Task 3 downward allocator output](task3DOWN.png)
 
+#### Variadic Template test
+
 A final test is made to check the functionality of variadic template benchmark class this test containts 4 tests and they are:
 
 1. Function with 0 arguments (does 1000 recursions)
@@ -696,13 +698,13 @@ The benchmarking tests for the upward and downward bump allocators, as well as t
 
 The benchmark tests for the upward and downward bump allocators reveal critical insights into their performance under various allocation scenarios:
 
-- Small Allocations (Test 1): Both allocators performed consistently with negligible performance differences, averaging around 470,000–480,000 ns. This result demonstrates the efficiency of the bump allocator in handling frequent, small memory requests, as the linear memory allocation strategy minimizes overhead.
+- Small Allocations (Test 1): Both allocators performed consistently with negligible performance differences, averaging around 480,000–490,000 ns, where the downward allocator showed faster allocation times. This result demonstrates the efficiency of the bump allocator in handling frequent, small memory requests, as the linear memory allocation strategy minimizes overhead.
 
-- Larger Allocations (Test 2): Allocating larger memory blocks led to a performance improvement compared to small allocations, averaging 370,000–380,000 ns. This is expected because fewer allocations reduce the overall management overhead. The downward allocator showed a slightly slower average, likely due to implementation nuances in memory traversal.
+- Larger Allocations (Test 2): Allocating larger memory blocks led to a performance improvement compared to small allocations, averaging 360,000–380,000 ns, where the downward allocator showed faster allocation times. This is expected because fewer allocations reduce the overall management overhead. The downward allocator showed a slightly slower average, likely due to implementation nuances in memory traversal.
 
-- Mixed Allocations (Test 3): Mixed allocation sizes produced significantly lower allocation times (24,000–26,000 ns). This test highlights the strength of bump allocators in managing varied memory demands, demonstrating their adaptability and robustness.
+- Mixed Allocations (Test 3): Mixed allocation sizes produced significantly lower allocation times (23,000–26,000 ns), where the downward allocator showed faster allocation times. This test highlights the strength of bump allocators in managing varied memory demands, demonstrating their adaptability and robustness.
 
-- Large Single Allocation (Test 4): The allocators performed fastest in this scenario, with allocation times around 19,000–21,000 ns. This validates that bump allocators are well-suited for handling large, contiguous memory requests due to their straightforward memory block reservation.
+- Large Single Allocation (Test 4): The allocators performed fastest in this scenario, with allocation times around 19,000–22,000 ns. This validates that bump allocators are well-suited for handling large, contiguous memory requests due to their straightforward memory block reservation.
 
 Overall, both allocators showcased similar performance trends, but the downward allocator was marginally faster in the majority of tests, suggesting potential optimization in its implementation.
 

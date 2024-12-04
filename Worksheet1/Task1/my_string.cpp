@@ -47,7 +47,7 @@ char my_string::getChar(const int& i) const {
 void my_string::setChar(const int& i, const char& c) {
     if (i >= 0 && i < std::strlen(data)) { // If the user inputed a correct number, bounds checking
         // Copy-on-write: if ref_count > 1, we need to make a new copy
-        if (ref_count && *ref_count > 1) {
+        if (ref_count && *ref_count > 1) { // Check if refernce count is not null pointer and if the pointer to refernce count is more than one
             char* new_data = new char[std::strlen(data) + 1]; // Allocate memory to new_data by giving it the string length of data and adding one for the null pointer
             std::strcpy(new_data, data); // Copy data into new_data
 
@@ -80,7 +80,7 @@ void my_string::initString(const char* str) {
 
 // Clean up the memory
 void my_string::cleanup() {
-    if (ref_count && --(*ref_count) == 0) {
+    if (ref_count && --(*ref_count) == 0) { // Check if reference count is not null pointer and if the the minus one of reference count equals zero which means there is no remaning references to the shared memory
         delete[] data; // Free the string memory
         delete ref_count; // Free the reference count
     }

@@ -72,7 +72,7 @@ void my_string::setChar(const int& i, const char& c) {
 // Print the string and its reference count
 void my_string::print() const {
     if (data) {
-        std::cout << data << " [" << (ref_count ? *ref_count : 0) << "]" << std::endl;
+        std::cout << data << " [" << (ref_count ? *ref_count : 0) << "]" << std::endl; // Printing the reference count safely through the ternary operator
     }
 }
 

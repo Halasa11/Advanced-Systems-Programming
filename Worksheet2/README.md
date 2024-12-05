@@ -124,24 +124,29 @@ In the destructor `delete[]` opperator gets called to `memoryStart`, to release 
 
 ```c++
 template <typename T> // Template function to allocate memory for N objects of type T
-T* alloc(size_t count = 1) {
-    size_t requiredSize = count * sizeof(T); // Total size for requested allocation
+T* alloc(size_t count = 1) { // Sets default allocation to one
+    size_t requiredSize = count * sizeof(T); // Total size for requested allocation, multiply the size of the type of variable the user allocated with how many they allocated
+    size_T alignment = alignof(T);
 
-    // Check if there is enough available memory
-    if (allocated + requiredSize > totalSize) {
+    std::uintptr_t rawAddress = reinterpret_cast<std::uintptr_t>(currentPtr); // Convert current pointer address to integer for calculations
+    std::uintptr_t alignedAddress = (rawAddress + alignment - 1) & ~(alignment - 1); // Calculate the aligned address for the required type
+    size_t padding = alignedAddress - rawAddress; // Calculate the amount of padding (extra space) needed to align the address correctly. 
+
+    // Check if there is enough available memory for the alligned block
+    if (allocated + requiredSize + padding > totalSize) {
         return nullptr; // Not enough memory
     }
 
-    T* result = reinterpret_cast<T*>(currentPtr); // Assign current pointer to the requested type
-    currentPtr += requiredSize; // Move pointer forward by required size
-    allocated += requiredSize; // Update the allocated size
+    char* alignedPtr = reinterpret_cast<char*>(alignedAddress); // Convert / Assign the aligned address (stored as an integer) back to a pointer of type `char*` so that it behaves like a pointer again
+    currentPtr = alignedPtr + requiredSize; // Move pointer forward by required size and the alignment
+    allocated += requiredSize + padding; // Update the allocated size
     allocationCounter ++; // Increase the counter by one to keep track of allocations made
 
-    return result;
+    return reinterpret_cast<T*>(alignedPtr); // Return assigning the aligned pointer to the requested type
 }
 ```
 
-The template class is created in the header file. The reason a template class is made in this bump allocator is to make it flexible and type-safe, allowing it to allocate memory for any type specified by `T` like `int` , `double` , `char` without modifying the code. At the start `alloc` function is called and it specifies how many instances of type `T` it should allocate, if the user did not specify then a default of `size_t count = 1` (1) is given, the function returns a pointer of type `T`. The function calculates the required memory size based on `T`'s size `(count * sizeof(T))`. This ensures memory is aligned correctly for the data type being stored, helping prevent misaligned memory accesses. A check is made to see if there is enough memory, by adding the already allocated memory to the required memory for this call and checking if it is larger that the `totalSize` (which the private variable in the `BumpAllocator` class), if so, it returns `nullptr`; otherwise, it returns a pointer to the allocated memory, and `allocationCounter` gets incremented to specify an allocation has been made.
+The template class is created in the header file. The reason a template class is made in this bump allocator is to make it flexible and type-safe, allowing it to allocate memory for any type specified by `T` like `int` , `double` , `char` without modifying the code. At the start `alloc` function is called and it specifies how many instances of type `T` it should allocate, if the user did not specify then a default of `size_t count = 1` (1) is given, the function returns an aligned pointer of type `T`. The function calculates the required memory size based on `T`'s size `(count * sizeof(T))`. Manual alignment is done where `alignof(T) - 1` is added to the raw address of the current pointer to ensure rounding up to the next aligned address and lower bits are cleared. This ensures memory is aligned correctly for the data type being stored, helping prevent misaligned memory accesses. A check is made to see if there is enough memory, by adding the the padding space for alignment (where the raw address is subtracted from the alignment address) and the already allocated memory to the required memory for this call and checking if it is larger than the `totalSize` (which the private variable in the `BumpAllocator` class), if so, it returns `nullptr`; otherwise, the memory block requested by the user gets allocated with respect to alignment space and the pointer moves to the new location after allocation, and `allocationCounter` gets incremented to specify an allocation has been made.
 
 ```c++
 // dealloc function implementation
@@ -565,15 +570,24 @@ Another static function template is declared `printBenchmark` to print the resul
 
 **Downward Bump Allocator**
 
-I took 2 approaches to doing this task the first approach was ussing a `bool` flag in the header file to know if it should bum up or down but ultimatly the second approach is best which is this:
+I took 2 approaches to doing this task the first approach was using a `bool` flag in the header file to know if it should bump up or down but ultimatly the second approach is best which is this:
 
 I created a new bump allocator header file `bumpallocatorDOWN.hpp` for bumping down and I renamed the header and implimentation file that I used for the previous tasks to be `bumpallocatorUP.hpp` and `bumpallocatorUP.cpp`.
 
-The new bump allocator header file `bumpallocatorDOWN.hpp` is essentialy the same as the upward (original) allocator but, has some changes in specific the template class within the file. Upon assigning the pointer the type the `requiredSize` is subtracted from the `currentPtr` so that the pointer moves downwards since it would be at the end of the allocated size instead of at the start.
+The new bump allocator header file `bumpallocatorDOWN.hpp` is essentialy the same as the upward (original) allocator but, has some changes in specific the template class within the file. When handling the alignment first the raw addres is not extracted from only the current pointer but it is the current pointer minus the required size and the aligned address only clears lower bits. Also the padding is calculated the opposite way where aligned address is subtracted from raw address since it bumps down so the raw adress would be the bigger number. To add on,  some changes happened when allocating so the current pointer gets moved to the aligned address, so the current pointer get assigned to the requested type in the return.
 
 ```c++
-T* result = reinterpret_cast<T*>(currentPtr - requiredSize); // Assign current pointer to the requested type (move downward)
-currentPtr -= requiredSize; // Move pointer backward by required size
+std::uintptr_t rawAddress = reinterpret_cast<std::uintptr_t>(currentPtr - requiredSize); // Subtract required size from the current pointer
+std::uintptr_t alignedAddress = rawAddress & ~(alignment - 1); // Align the address downward
+size_t padding = rawAddress - alignedAddress; // Calculate the padding added due to alignment
+```
+
+```c++
+currentPtr = reinterpret_cast<char*>(alignedAddress); // Move current pointer to alligned address (move downward)
+allocated += requiredSize + padding; // Update the allocated size
+allocationCounter ++; // Increase the counter by one to keep track of allocations made
+
+return reinterpret_cast<T*>(currentPtr); // Return assigning the current pointer to the requested type
 ```
 
 The implementation file `bumpallocatorDOWN.cpp` has some minor changes as well. The first change is in the constructor where `currentPtr` is assigned to the end of the size block so that it starts from the end bumping down `currentPtr = memoryStart + size;`. The second change is in the deallocation function where when the `currentPtr` is reset it is set to the end of the size block instead of the start `currentPtr = memoryStart + totalSize;`.

@@ -15,18 +15,23 @@ public:
     template <typename T> // Template function to allocate memory for N objects of type T
     T* alloc(size_t count = 1) { // Sets default allocation to one
         size_t requiredSize = count * sizeof(T); // Total size for requested allocation, multiply the size of the type of variable the user allocated with how many they allocated
+        size_t alignment = alignof(T);
 
-        // Check if there is enough available memory
-        if (allocated + requiredSize > totalSize) {
+        std::uintptr_t rawAddress = reinterpret_cast<std::uintptr_t>(currentPtr); // Convert current pointer address to integer for calculations
+        std::uintptr_t alignedAddress = (rawAddress + alignment - 1) & ~(alignment - 1); // Calculate the aligned address for the required type
+        size_t padding = alignedAddress - rawAddress; // Calculate the amount of padding (extra space) needed to align the address correctly. 
+
+        // Check if there is enough available memory for the alligned block
+        if (allocated + requiredSize + padding > totalSize) {
             return nullptr; // Not enough memory
         }
 
-        T* result = reinterpret_cast<T*>(currentPtr); // Assign current pointer to the requested type
-        currentPtr += requiredSize; // Move pointer forward by required size
-        allocated += requiredSize; // Update the allocated size
+        char* alignedPtr = reinterpret_cast<char*>(alignedAddress); // Convert / Assign the aligned address (stored as an integer) back to a pointer of type `char*` so that it behaves like a pointer again
+        currentPtr = alignedPtr + requiredSize; // Move pointer forward by required size and the alignment
+        allocated += requiredSize + padding; // Update the allocated size
         allocationCounter ++; // Increase the counter by one to keep track of allocations made
 
-        return result;
+        return reinterpret_cast<T*>(alignedPtr); // Return assigning the aligned pointer to the requested type
     }
 
     void dealloc();  // Function to reset the allocator (deallocates all memory)
